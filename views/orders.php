@@ -33,6 +33,9 @@ ob_start();
                 <div class="col-md-3">
                     <label for="order_date" class="form-label">Order Date <span class="text-danger" aria-hidden="true">*</span></label>
                     <input name="order_date" id="order_date" type="date" class="form-control" value="<?= htmlspecialchars($orderDate) ?>" required>
+                    <div class="invalid-feedback">
+                        Please select the order date.
+                    </div>
                 </div>
                 <div class="col-md-3">
                     <label for="staff_num" class="form-label">Staff <span class="text-danger" aria-hidden="true">*</span></label>
@@ -42,6 +45,9 @@ ob_start();
                             <option value="<?= htmlspecialchars($staff['fld_staff_num']) ?>" <?= (($aorder['fld_staff_num'] ?? '') == $staff['fld_staff_num']) ? 'selected' : '' ?>><?= htmlspecialchars($staff['fld_staff_num'] . ' - ' . $staff['fld_staff_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
+                    <div class="invalid-feedback">
+                        Please select a staff.
+                    </div>
                 </div>
                 <div class="col-md-3">
                     <label for="customer_num" class="form-label">Customer <span class="text-danger" aria-hidden="true">*</span></label>
@@ -51,6 +57,9 @@ ob_start();
                             <option value="<?= htmlspecialchars($customer['fld_customer_num']) ?>" <?= (($aorder['fld_customer_num'] ?? '') == $customer['fld_customer_num']) ? 'selected' : '' ?>><?= htmlspecialchars($customer['fld_customer_num'] . ' - ' . $customer['fld_customer_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
+                    <div class="invalid-feedback">
+                        Please select a customer.
+                    </div>
                 </div>
  
             </div>
@@ -120,6 +129,33 @@ ob_start();
         </div>
     </div>
 </div>
+
+<?php if (!empty($flash)): ?>
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="orderToast" class="toast align-items-center text-bg-<?= htmlspecialchars($flash['context']) ?> border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <?= htmlspecialchars($flash['message']) ?>
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const toastEl = document.getElementById('orderToast');
+    if (toastEl) {
+        const toast = new bootstrap.Toast(toastEl, {
+            autohide: true,
+            delay: 4000
+        });
+        toast.show();
+    }
+});
+</script>
 
 <?php
 $content = ob_get_clean();

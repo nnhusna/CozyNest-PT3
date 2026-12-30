@@ -13,14 +13,30 @@ class OrderController extends Controller
         $this->customerModel = $this->model("customermodel");
         $this->staffModel = $this->model("staffmodel");
         $this->detailModel = $this->model("orderdetailmodel");
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+    }
+
+    // Set a one-shot flash message for the next page load
+    private function flash($message, $context = 'success') {
+        $_SESSION['flash'] = [
+            'message' => $message,
+            'context' => $context
+        ];
     }
 
     public function index()
     {
+        // Pull and clear the flash message, if any
+        $flash = $_SESSION['flash'] ?? null;
+        unset($_SESSION['flash']);
+
         $this->view("orders", [
             "orders" => $this->orderModel->readAll(),
             "customers" => $this->customerModel->readAll(),
-            "staffs" => $this->staffModel->readAll()
+            "staffs" => $this->staffModel->readAll(),
+            "flash" => $flash
         ]);
     }
 
@@ -28,7 +44,7 @@ class OrderController extends Controller
     {
         $data = $_POST;
         $orderNum = $this->orderModel->create($data);
-
+        $this->flash('Order created successfully.', 'success');
         $this->index();
     }
 
@@ -52,7 +68,7 @@ class OrderController extends Controller
     {
         $data = $_POST;
         $this->orderModel->update($data);
-
+        $this->flash('Order updated successfully.', 'success');
         $this->index();
     }
 
@@ -65,6 +81,7 @@ class OrderController extends Controller
         }
 
         $this->orderModel->delete($id);
+        $this->flash('Order deleted successfully.', 'danger');
         $this->index();
     }
 
